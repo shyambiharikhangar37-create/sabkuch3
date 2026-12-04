@@ -1,1 +1,936 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>सबकुछ - वीडियो ऐप</title>
+  <style>
+    :root {
+      --primary: #ff3b5c;
+      --bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --text: #1a1a1a;
+      --subtext: #666666;
+      --border: #e5e7eb;
+    }
+    body.dark {
+      --bg: #121212;
+      --card-bg: #1e1e1e;
+      --text: #f5f5f5;
+      --subtext: #aaaaaa;
+      --border: #2c2c2c;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 72px;
+      transition: background 0.3s, color 0.3s;
+    }
 
+    /* Topbar Scroll Hide / Show */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.3s ease-in-out;
+      width: 100%;
+    }
+    header.topbar.topbar-hidden {
+      transform: translateY(-100%);
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    /* Top Ad Banner */
+    .ad-banner {
+      background: var(--card-bg);
+      border: 1px dashed var(--border);
+      text-align: center;
+      padding: 8px;
+      margin: 8px auto;
+      max-width: 340px;
+      font-size: 12px;
+      color: var(--subtext);
+      border-radius: 6px;
+    }
+
+    /* Category Pills */
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 14px;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+    .cat-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Sections */
+    .section {
+      display: none;
+      padding: 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .section.active {
+      display: block;
+    }
+    .padded-box {
+      padding: 12px 16px;
+    }
+
+    /* Full Width Video Card - Clean Edge-to-Edge without thick borders */
+    .video-card {
+      background: var(--card-bg);
+      border-radius: 0;
+      overflow: hidden;
+      margin-bottom: 10px;
+      border: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .media-wrapper {
+      position: relative;
+      width: 100%;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      line-height: 0;
+    }
+    /* Natural Auto-Ratio without black letterbox bars */
+    .video-thumbnail {
+      width: 100%;
+      height: auto;
+      max-height: 75vh;
+      object-fit: cover;
+      display: block;
+      background-color: #000;
+    }
+    .video-player {
+      width: 100%;
+      height: auto;
+      max-height: 75vh;
+      display: block;
+      background: #000;
+      outline: none;
+    }
+    .play-badge {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      pointer-events: none;
+      border: 2px solid rgba(255,255,255,0.9);
+      padding-left: 3px;
+    }
+    .video-info {
+      padding: 12px 14px;
+    }
+    .video-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+    .video-desc {
+      font-size: 13px;
+      color: var(--subtext);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .video-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .badge {
+      background: rgba(255, 59, 92, 0.12);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+      font-weight: 500;
+    }
+    .action-btn.liked {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .action-btn.saved {
+      color: var(--primary);
+    }
+    .action-icon {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* 16:9 Full Width In-Feed Ad Slot */
+    .infeed-ad-card {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--card-bg);
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px;
+      position: relative;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+    }
+    .ad-tag {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 10px;
+      background: rgba(128,128,128,0.15);
+      color: var(--subtext);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Forms & Profile */
+    .form-group {
+      margin-bottom: 12px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .card-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Comment Bottom Sheet Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 2000;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .comment-sheet {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 75vh;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sheet-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+    }
+    .comment-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+    }
+    .comment-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .comment-author {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .comment-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 1000;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--subtext);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: bold;
+    }
+    .nav-icon {
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar" id="topbar">
+    <div class="logo">🎬 सबकुछ</div>
+    <div id="videoCountBadge" style="font-size: 13px; color: var(--subtext);">वीडियो (12)</div>
+  </header>
+
+  <!-- Top Adsterra Banner -->
+  <div class="ad-banner">
+    विज्ञापन 📢 Adsterra 320x50 Banner
+  </div>
+
+  <!-- Home Section -->
+  <div id="homeSection" class="section active">
+    <div class="categories">
+      <button class="cat-btn active" onclick="filterCategory('सभी', this)">सभी</button>
+      <button class="cat-btn" onclick="filterCategory('लोकगीत', this)">लोकगीत</button>
+      <button class="cat-btn" onclick="filterCategory('नाटक', this)">नाटक</button>
+      <button class="cat-btn" onclick="filterCategory('हास्य', this)">हास्य</button>
+      <button class="cat-btn" onclick="filterCategory('कहानी', this)">कहानी</button>
+    </div>
+    <div id="videoFeed"></div>
+  </div>
+
+  <!-- Search Section -->
+  <div id="searchSection" class="section">
+    <div class="padded-box">
+      <h2 style="margin-bottom: 12px;">🔍 खोजें</h2>
+      <div class="form-group" style="margin-bottom:0;">
+        <input type="text" id="searchInput" placeholder="वीडियो शीर्षक या विवरण खोजें..." oninput="renderSearch()" />
+      </div>
+    </div>
+    <div id="searchResults"></div>
+  </div>
+
+  <!-- Saved Section -->
+  <div id="savedSection" class="section">
+    <div class="padded-box" style="padding-bottom: 4px;">
+      <h2>💾 सेव किए गए</h2>
+    </div>
+    <div id="savedFeed"></div>
+  </div>
+
+  <!-- Upload Section -->
+  <div id="uploadSection" class="section">
+    <div class="padded-box">
+      <h2 style="margin-bottom: 12px;">➕ नया वीडियो अपलोड करें</h2>
+      <div class="card-box">
+        <div class="form-group">
+          <label style="font-size: 13px; color: var(--subtext); display: block; margin-bottom: 4px;">
+            📹 फ़ोन से वीडियो चुनें (सीधा Archive.org अपलोड)
+          </label>
+          <input type="file" id="videoFileInput" accept="video/*" />
+        </div>
+        <div class="form-group">
+          <input type="url" id="videoUrlInput" placeholder="🔗 या सीधा Archive.org MP4 लिंक पेस्ट करें" />
+        </div>
+        <div class="form-group">
+          <input type="text" id="videoTitleInput" placeholder="📝 वीडियो का शीर्षक लिखें" />
+        </div>
+        <div class="form-group">
+          <textarea id="videoDescInput" rows="2" placeholder="📄 छोटा विवरण (वैकल्पिक)"></textarea>
+        </div>
+        <div class="form-group">
+          <select id="videoCatInput">
+            <option value="लोकगीत">लोकगीत</option>
+            <option value="नाटक">नाटक</option>
+            <option value="हास्य">हास्य</option>
+            <option value="कहानी">कहानी</option>
+          </select>
+        </div>
+        <div id="uploadStatus" style="font-size: 13px; color: var(--primary); margin-bottom: 10px; display: none;"></div>
+        <button class="btn-primary" id="uploadBtn" onclick="handleUpload()">🚀 अपलोड और पब्लिश करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Section -->
+  <div id="profileSection" class="section">
+    <div class="padded-box">
+      <h2 style="margin-bottom: 12px;">👤 प्रोफ़ाइल और सेटिंग्स</h2>
+      <div class="card-box">
+        <div style="font-size: 18px; font-weight: bold;">सबकुछ क्रिएटर</div>
+        <div style="font-size: 13px; color: var(--subtext);">Archive.org क्लाउड नेटवर्क</div>
+        <div class="stats-row">
+          <div><strong id="statTotal">12</strong><br><span style="font-size:12px;color:var(--subtext);">वीडियो</span></div>
+          <div><strong id="statLiked">0</strong><br><span style="font-size:12px;color:var(--subtext);">लाइक</span></div>
+          <div><strong id="statSaved">0</strong><br><span style="font-size:12px;color:var(--subtext);">सेव</span></div>
+        </div>
+        <div class="setting-item">
+          <span>🌙 डार्क मोड</span>
+          <input type="checkbox" id="darkToggle" style="width:auto;" onchange="toggleDarkMode(this.checked)" />
+        </div>
+        <div style="margin-top: 14px;">
+          <button class="btn-primary" style="background:#444;" onclick="resetDemoData()">🔄 12 डिफ़ॉल्ट वीडियो रीलोड करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comment Modal -->
+  <div class="modal-overlay" id="commentModal" onclick="closeComments(event)">
+    <div class="comment-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <span>💬 कमेंट्स (<span id="modalCommentCount">0</span>)</span>
+        <button onclick="forceCloseComments()" style="background:none;border:none;font-size:18px;color:var(--text);cursor:pointer;">✕</button>
+      </div>
+      <div class="comment-list" id="commentList"></div>
+      <div class="comment-input-row">
+        <input type="text" id="newCommentInput" placeholder="अपना कमेंट लिखें..." />
+        <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="submitComment()">भेजें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('homeSection', this)">
+      <span class="nav-icon">🏠</span><span>होम</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('searchSection', this)">
+      <span class="nav-icon">🔍</span><span>खोजें</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('uploadSection', this)">
+      <span class="nav-icon">➕</span><span>अपलोड</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('savedSection', this)">
+      <span class="nav-icon">💾</span><span>सेव</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('profileSection', this)">
+      <span class="nav-icon">👤</span><span>प्रोफ़ाइल</span>
+    </button>
+  </nav>
+
+  <script>
+    // अपनी Archive.org Keys यहाँ डालें
+    const ARCHIVE_ACCESS_KEY = "यहाँ_अपनी_ACCESS_KEY_डालें";
+    const ARCHIVE_SECRET_KEY = "यहाँ_अपनी_SECRET_KEY_डालें";
+    const APP_TAG = "sabkuch_video_app_v1";
+
+    // Topbar Scroll Hide / Show
+    let lastScrollTop = 0;
+    const topbar = document.getElementById('topbar');
+    window.addEventListener('scroll', () => {
+      const st = window.pageYOffset || document.documentElement.scrollTop;
+      if (st > lastScrollTop && st > 55) {
+        topbar.classList.add('topbar-hidden');
+      } else {
+        topbar.classList.remove('topbar-hidden');
+      }
+      lastScrollTop = st <= 0 ? 0 : st;
+    }, { passive: true });
+
+    // 12 Default Sample Archive.org Videos
+    const defaultVideos = [
+      { id: "v1", title: "बुंदेली लोकगीत और ढोलक की थाप", desc: "पारंपरिक वाद्ययंत्रों की मधुर प्रस्तुति", category: "लोकगीत", videoUrl: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", likes: 19, shares: 4, comments: [{ user: "रामप्रसाद", text: "बहुत सुंदर प्रस्तुति!" }] },
+      { id: "v2", title: "रहस्यमयी महल का नाटक", desc: "रोमांच और सस्पेंस से भरपूर नाट्य मंचन", category: "नाटक", videoUrl: "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4", likes: 47, shares: 9, comments: [] },
+      { id: "v3", title: "बर्फीली वादियों की अनोखी कहानी", desc: "साहस और मित्रता की प्रेरक लघु फिल्म", category: "कहानी", videoUrl: "https://archive.org/download/Sintel/sintel-2048-surround_512kb.mp4", likes: 82, shares: 15, comments: [] },
+      { id: "v4", title: "गाँव की चौपाल और हँसी के ठहाके", desc: "देसी हास्य व्यंग्य का मज़ेदार एपिसोड", category: "हास्य", videoUrl: "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mov", likes: 34, shares: 6, comments: [] },
+      { id: "v5", title: "सावन के कजरी और फाग गीत", desc: "लोक संस्कृति की विरासत", category: "लोकगीत", videoUrl: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", likes: 29, shares: 3, comments: [] },
+      { id: "v6", title: "अंधेरी रात और पुराना मुसाफ़िर", desc: "लोककथा पर आधारित लघु नाटक", category: "नाटक", videoUrl: "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4", likes: 53, shares: 11, comments: [] },
+      { id: "v7", title: "चतुर किसान और सेठ जी", desc: "मजेदार हास्य प्रसंग", category: "हास्य", videoUrl: "https://archive.org/download/Sintel/sintel-2048-surround_512kb.mp4", likes: 61, shares: 14, comments: [] },
+      { id: "v8", title: "नदी किनारे की सच्ची कहानी", desc: "प्रकृति और जीवन का संगम", category: "कहानी", videoUrl: "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mov", likes: 40, shares: 7, comments: [] },
+      { id: "v9", title: "आल्हा ऊदल की वीर गाथा", desc: "बुंदेलखंड का प्रसिद्ध लोकगायन", category: "लोकगीत", videoUrl: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", likes: 95, shares: 22, comments: [] },
+      { id: "v10", title: "पंचायत का अनोखा फैसला", desc: "सामाजिक संदेश देता नाटक", category: "नाटक", videoUrl: "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4", likes: 38, shares: 5, comments: [] },
+      { id: "v11", title: "चाचा जी की नई साइकिल", desc: "हँसते-हँसते लोटपोट हो जाएंगे", category: "हास्य", videoUrl: "https://archive.org/download/Sintel/sintel-2048-surround_512kb.mp4", likes: 74, shares: 18, comments: [] },
+      { id: "v12", title: "मेहनत का फल मीठा होता है", desc: "बच्चों और बड़ों के लिए शिक्षाप्रद कहानी", category: "कहानी", videoUrl: "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mov", likes: 66, shares: 12, comments: [] }
+    ];
+
+    let videos = JSON.parse(localStorage.getItem('sabkuch_videos_v5')) || [...defaultVideos];
+    let likedIds = JSON.parse(localStorage.getItem('sabkuch_liked_v5')) || [];
+    let savedIds = JSON.parse(localStorage.getItem('sabkuch_saved_v5')) || [];
+    let currentCategory = 'सभी';
+    let activeCommentVideoId = null;
+
+    function saveState() {
+      localStorage.setItem('sabkuch_videos_v5', JSON.stringify(videos));
+      localStorage.setItem('sabkuch_liked_v5', JSON.stringify(likedIds));
+      localStorage.setItem('sabkuch_saved_v5', JSON.stringify(savedIds));
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById('videoCountBadge').textContent = `वीडियो (${videos.length})`;
+      document.getElementById('statTotal').textContent = videos.length;
+      document.getElementById('statLiked').textContent = likedIds.length;
+      document.getElementById('statSaved').textContent = savedIds.length;
+    }
+
+    // Single Audio / Auto-Mute All Other Videos
+    function enforceSingleAudio(activeVideoEl) {
+      document.querySelectorAll('video.video-player').forEach(v => {
+        if (v !== activeVideoEl) {
+          v.muted = true;
+        }
+      });
+    }
+
+    // SVG Icons
+    function getHeartSVG(isLiked) {
+      return isLiked
+        ? `<svg class="action-icon" viewBox="0 0 24 24" fill="#ff3b5c"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+        : `<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+    }
+
+    function getCommentSVG() {
+      return `<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+    }
+
+    function getCurvedShareSVG() {
+      return `<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>`;
+    }
+
+    function getSaveSVG(isSaved) {
+      return isSaved
+        ? `<svg class="action-icon" viewBox="0 0 24 24" fill="#ff3b5c"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
+        : `<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+    }
+
+    function createVideoCardHTML(video) {
+      const isLiked = likedIds.includes(video.id);
+      const isSaved = savedIds.includes(video.id);
+      const commentCount = Array.isArray(video.comments) ? video.comments.length : 0;
+      const shareCount = video.shares || 0;
+
+      return `
+        <div class="video-card" id="card-${video.id}">
+          <div class="media-wrapper" onclick="playVideo('${video.id}', '${video.videoUrl}')">
+            <video class="video-thumbnail" src="${video.videoUrl}#t=1.5" preload="metadata" muted playsinline></video>
+            <div class="play-badge">▶</div>
+          </div>
+          <div class="video-info">
+            <div class="video-title">${video.title}</div>
+            ${video.desc ? `<div class="video-desc">${video.desc}</div>` : ''}
+            <div class="video-meta">
+              <span class="badge">${video.category}</span>
+              <div class="actions">
+                <button class="action-btn ${isLiked ? 'liked' : ''}" id="like-btn-${video.id}" onclick="toggleLike('${video.id}')">
+                  ${getHeartSVG(isLiked)} <span id="like-count-${video.id}">${video.likes}</span>
+                </button>
+                <button class="action-btn" onclick="openComments('${video.id}')">
+                  ${getCommentSVG()} <span id="comment-count-${video.id}">${commentCount}</span>
+                </button>
+                <button class="action-btn" onclick="shareVideo('${video.id}')">
+                  ${getCurvedShareSVG()} <span id="share-count-${video.id}">${shareCount}</span>
+                </button>
+                <button class="action-btn ${isSaved ? 'saved' : ''}" id="save-btn-${video.id}" onclick="toggleSave('${video.id}')">
+                  ${getSaveSVG(isSaved)}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createInFeedAdHTML(slotNum) {
+      return `
+        <div class="infeed-ad-card">
+          <span class="ad-tag">विज्ञापन • Ad</span>
+          <div style="font-size:14px; font-weight:600; color:var(--subtext); margin-bottom:4px;">
+            📢 Adsterra 16:9 In-Feed Ad Slot #${slotNum}
+          </div>
+          <div style="font-size:12px; color:var(--subtext);">
+            (यहाँ 300x250 या Native Banner स्क्रिप्ट लगाएं)
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById('videoFeed');
+      const filtered = currentCategory === 'सभी' ? videos : videos.filter(v => v.category === currentCategory);
+      if (filtered.length === 0) {
+        feed.innerHTML = `<div style="text-align:center;padding:30px;color:var(--subtext);">इस श्रेणी में कोई वीडियो नहीं है।</div>`;
+        return;
+      }
+      let html = '';
+      let adCounter = 1;
+      filtered.forEach((video, idx) => {
+        html += createVideoCardHTML(video);
+        if ((idx + 1) % 3 === 0) {
+          html += createInFeedAdHTML(adCounter++);
+        }
+      });
+      feed.innerHTML = html;
+      updateStats();
+    }
+
+    function playVideo(id, url) {
+      const wrapper = document.querySelector(`#card-${id} .media-wrapper`);
+      if (!wrapper) return;
+      wrapper.onclick = null;
+      wrapper.innerHTML = `
+        <video class="video-player" src="${url}" controls autoplay playsinline></video>
+      `;
+      const vid = wrapper.querySelector('video');
+      enforceSingleAudio(vid);
+      vid.addEventListener('volumechange', () => {
+        if (!vid.muted) enforceSingleAudio(vid);
+      });
+      vid.addEventListener('play', () => {
+        if (!vid.muted) enforceSingleAudio(vid);
+      });
+      vid.play().catch(() => {
+        vid.muted = true;
+        vid.play();
+      });
+    }
+
+    // Toggle Like: Only +1 once per user, clicking again unlikes (-1)
+    function toggleLike(id) {
+      const video = videos.find(v => v.id === id);
+      if (!video) return;
+      const idx = likedIds.indexOf(id);
+      if (idx === -1) {
+        likedIds.push(id);
+        video.likes = (video.likes || 0) + 1;
+      } else {
+        likedIds.splice(idx, 1);
+        video.likes = Math.max(0, (video.likes || 1) - 1);
+      }
+      saveState();
+
+      // Update button directly without re-rendering whole feed (keeps playing video intact)
+      const btn = document.getElementById(`like-btn-${id}`);
+      if (btn) {
+        const isLiked = likedIds.includes(id);
+        btn.className = `action-btn ${isLiked ? 'liked' : ''}`;
+        btn.innerHTML = `${getHeartSVG(isLiked)} <span id="like-count-${id}">${video.likes}</span>`;
+      }
+    }
+
+    function toggleSave(id) {
+      const idx = savedIds.indexOf(id);
+      if (idx === -1) savedIds.push(id);
+      else savedIds.splice(idx, 1);
+      saveState();
+
+      const btn = document.getElementById(`save-btn-${id}`);
+      if (btn) {
+        const isSaved = savedIds.includes(id);
+        btn.className = `action-btn ${isSaved ? 'saved' : ''}`;
+        btn.innerHTML = getSaveSVG(isSaved);
+      }
+      if (document.getElementById('savedSection').classList.contains('active')) {
+        renderSaved();
+      }
+    }
+
+    function openComments(id) {
+      activeCommentVideoId = id;
+      const video = videos.find(v => v.id === id);
+      if (!video) return;
+      if (!Array.isArray(video.comments)) video.comments = [];
+      renderCommentList(video);
+      document.getElementById('commentModal').classList.add('open');
+    }
+
+    function renderCommentList(video) {
+      document.getElementById('modalCommentCount').textContent = video.comments.length;
+      const list = document.getElementById('commentList');
+      if (video.comments.length === 0) {
+        list.innerHTML = `<div style="text-align:center;color:var(--subtext);padding:20px;">अभी कोई कमेंट नहीं है। पहला कमेंट लिखें!</div>`;
+        return;
+      }
+      list.innerHTML = video.comments.map(c => `
+        <div class="comment-item">
+          <div class="comment-author">${c.user || 'यूज़र'}</div>
+          <div>${c.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function submitComment() {
+      const input = document.getElementById('newCommentInput');
+      const text = input.value.trim();
+      if (!text || !activeCommentVideoId) return;
+      const video = videos.find(v => v.id === activeCommentVideoId);
+      if (!video) return;
+      if (!Array.isArray(video.comments)) video.comments = [];
+      video.comments.push({ user: 'आप', text });
+      input.value = '';
+      saveState();
+      renderCommentList(video);
+
+      const countEl = document.getElementById(`comment-count-${video.id}`);
+      if (countEl) countEl.textContent = video.comments.length;
+    }
+
+    function closeComments(e) {
+      if (e.target.id === 'commentModal') forceCloseComments();
+    }
+    function forceCloseComments() {
+      document.getElementById('commentModal').classList.remove('open');
+      activeCommentVideoId = null;
+    }
+
+    function shareVideo(id) {
+      const video = videos.find(v => v.id === id);
+      if (!video) return;
+      video.shares = (video.shares || 0) + 1;
+      saveState();
+      const countEl = document.getElementById(`share-count-${id}`);
+      if (countEl) countEl.textContent = video.shares;
+
+      if (navigator.share) {
+        navigator.share({ title: video.title, text: video.desc || video.title, url: video.videoUrl }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(`${video.title} - ${video.videoUrl}`);
+        alert('वीडियो लिंक कॉपी हो गया!');
+      }
+    }
+
+    function filterCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFeed();
+    }
+
+    function renderSearch() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const box = document.getElementById('searchResults');
+      if (!q) {
+        box.innerHTML = `<div style="text-align:center;color:var(--subtext);padding:20px;">खोजने के लिए ऊपर टाइप करें</div>`;
+        return;
+      }
+      const res = videos.filter(v => v.title.toLowerCase().includes(q) || (v.desc && v.desc.toLowerCase().includes(q)));
+      box.innerHTML = res.length ? res.map(createVideoCardHTML).join('') : `<div style="text-align:center;color:var(--subtext);padding:20px;">कोई वीडियो नहीं मिला</div>`;
+    }
+
+    function renderSaved() {
+      const box = document.getElementById('savedFeed');
+      const res = videos.filter(v => savedIds.includes(v.id));
+      box.innerHTML = res.length ? res.map(createVideoCardHTML).join('') : `<div style="text-align:center;color:var(--subtext);padding:30px;">अभी कोई वीडियो सेव नहीं है</div>`;
+    }
+
+    async function handleUpload() {
+      const fileInput = document.getElementById('videoFileInput');
+      const urlInput = document.getElementById('videoUrlInput');
+      const title = document.getElementById('videoTitleInput').value.trim();
+      const desc = document.getElementById('videoDescInput').value.trim();
+      const category = document.getElementById('videoCatInput').value;
+      const status = document.getElementById('uploadStatus');
+      const btn = document.getElementById('uploadBtn');
+
+      if (!title) { alert('कृपया वीडियो का शीर्षक लिखें।'); return; }
+
+      if (fileInput.files.length > 0) {
+        if (ARCHIVE_ACCESS_KEY.includes('यहाँ_अपनी')) {
+          alert('कृपया कोड में अपनी Archive.org Access और Secret Key डालें।');
+          return;
+        }
+        const file = fileInput.files[0];
+        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'video.mp4';
+        const itemId = `sabkuch_${Date.now()}`;
+        const putUrl = `https://s3.us.archive.org/${itemId}/${cleanName}`;
+
+        btn.disabled = true;
+        status.style.display = 'block';
+        status.textContent = '⏳ Archive.org पर अपलोड हो रहा है... कृपया प्रतीक्षा करें';
+
+        try {
+          const resp = await fetch(putUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `LOW ${ARCHIVE_ACCESS_KEY}:${ARCHIVE_SECRET_KEY}`,
+              'Content-Type': file.type || 'video/mp4',
+              'x-archive-auto-make-bucket': '1',
+              'x-archive-meta-mediatype': 'movies',
+              'x-archive-meta-title': title,
+              'x-archive-meta-description': desc,
+              'x-archive-meta-subject': `${APP_TAG};${category}`
+            },
+            body: file
+          });
+          if (!resp.ok) throw new Error('Archive upload failed');
+          const finalUrl = `https://archive.org/download/${itemId}/${cleanName}`;
+          addVideoToFeed(title, desc, category, finalUrl);
+          status.textContent = '✅ सफलतापूर्वक अपलोड हो गया!';
+        } catch (err) {
+          status.textContent = '❌ अपलोड विफल: ' + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      } else if (urlInput.value.trim()) {
+        let link = urlInput.value.trim();
+        if (link.includes('archive.org/details/')) {
+          const slug = link.split('archive.org/details/')[1].split('/')[0];
+          link = `https://archive.org/download/${slug}/${slug}.mp4`;
+        }
+        addVideoToFeed(title, desc, category, link);
+      } else {
+        alert('कृपया फ़ोन से वीडियो चुनें या MP4 लिंक पेस्ट करें।');
+      }
+    }
+
+    function addVideoToFeed(title, desc, category, videoUrl) {
+      videos.unshift({
+        id: 'vid_' + Date.now(),
+        title,
+        desc,
+        category,
+        videoUrl,
+        likes: 0,
+        shares: 0,
+        comments: []
+      });
+      saveState();
+      document.getElementById('videoFileInput').value = '';
+      document.getElementById('videoUrlInput').value = '';
+      document.getElementById('videoTitleInput').value = '';
+      document.getElementById('videoDescInput').value = '';
+      switchTab('homeSection', document.querySelector('.nav-btn'));
+    }
+
+    function switchTab(sectionId, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (sectionId === 'homeSection') renderFeed();
+      if (sectionId === 'savedSection') renderSaved();
+      if (sectionId === 'searchSection') renderSearch();
+    }
+
+    function toggleDarkMode(enabled) {
+      document.body.classList.toggle('dark', enabled);
+      localStorage.setItem('sabkuch_dark', enabled ? '1' : '0');
+    }
+
+    function resetDemoData() {
+      videos = [...defaultVideos];
+      likedIds = [];
+      savedIds = [];
+      saveState();
+      renderFeed();
+      alert('सभी 12 डिफ़ॉल्ट वीडियो रीलोड हो गए हैं!');
+    }
+
+    // Init
+    if (localStorage.getItem('sabkuch_dark') === '1') {
+      document.body.classList.add('dark');
+      document.getElementById('darkToggle').checked = true;
+    }
+    renderFeed();
+  </script>
+</body>
+</html>
