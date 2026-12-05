@@ -822,60 +822,67 @@
       box.innerHTML = res.length ? res.map(createVideoCardHTML).join('') : `<div style="text-align:center;color:var(--subtext);padding:30px;">अभी कोई वीडियो सेव नहीं है</div>`;
     }
 
+    
     async function handleUpload() {
-      const fileInput = document.getElementById('videoFileInput');
-      const urlInput = document.getElementById('videoUrlInput');
-      const title = document.getElementById('videoTitleInput').value.trim();
-      const desc = document.getElementById('videoDescInput').value.trim();
-      const category = document.getElementById('videoCatInput').value;
-      const status = document.getElementById('uploadStatus');
-      const btn = document.getElementById('uploadBtn');
+  const fileInput = document.getElementById('videoFileInput');
+  const urlInput = document.getElementById('videoUrlInput');
+  const title = document.getElementById('videoTitleInput').value.trim();
+  const desc = document.getElementById('videoDescInput').value.trim();
+  const category = document.getElementById('videoCatInput').value;
+  const status = document.getElementById('uploadStatus');
+  const btn = document.getElementById('uploadBtn');
 
-      if (!title) { alert('कृपया वीडियो का शीर्षक लिखें।'); return; }
+  if (!title) { alert('कृपया वीडियो का शीर्षक लिखें।'); return; }
 
-      if (fileInput.files.length > 0) {
-        if (ARCHIVE_ACCESS_KEY.includes('यहाँ_अपनी')) {
-          alert('कृपया कोड में अपनी Archive.org Access और Secret Key डालें।');
-          return;
-        }
+  if (fileInput.files.length > 0) {
+    const file = fileInput.files[0];
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'video.mp4';
+    const itemId = `sabkuch_${Date.now()}`;
+
+    btn.disabled = true;
+    status.style.display = 'block';
+    status.textContent = '⏳ Cloudflare के ज़रिए Archive.org पर अपलोड हो रहा है... कृपया प्रतीक्षा करें';
+
+    try {
+      const resp = await fetch(WORKER_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': file.type || 'video/mp4',
+          'X-Item-Id': itemId,
+          'X-File-Name': cleanName,
+          'X-Title': encodeURIComponent(title),
+          'X-Description': encodeURIComponent(desc),
+          'X-Subject': encodeURIComponent(`${APP_TAG};${category}`)
+        },
+        body: file
+      });
+
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        throw new Error(data.error || 'Archive upload failed');
+      }
+
+      addVideoToFeed(title, desc, category, data.videoUrl);
+      status.textContent = '✅ सफलतापूर्वक अपलोड हो गया!';
+    } catch (err) {
+      status.textContent = '❌ अपलोड विफल: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  } else if (urlInput.value.trim()) {
+    let link = urlInput.value.trim();
+    if (link.includes('archive.org/details/')) {
+      const slug = link.split('archive.org/details/')[1].split('/')[0];
+      link = "https://" + `archive.org/download/${slug}/${slug}.mp4`;
+    }
+    addVideoToFeed(title, desc, category, link);
+  } else {
+    alert('कृपया फ़ोन से वीडियो चुनें या MP4 लिंक पेस्ट करें।');
+  }
+    }
+      
         const file = fileInput.files[0];
-        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'video.mp4';
-        const itemId = `sabkuch_${Date.now()}`;
-        const putUrl = `https://s3.us.archive.org/${itemId}/${cleanName}`;
-
-        btn.disabled = true;
-        status.style.display = 'block';
-        status.textContent = '⏳ Archive.org पर अपलोड हो रहा है... कृपया प्रतीक्षा करें';
-
-        try {
-          const resp = await fetch(putUrl, {
-            method: 'PUT',
-            headers: {
-              'Authorization': `LOW ${ARCHIVE_ACCESS_KEY}:${ARCHIVE_SECRET_KEY}`,
-              'Content-Type': file.type || 'video/mp4',
-              'x-archive-auto-make-bucket': '1',
-              'x-archive-meta-mediatype': 'movies',
-              'x-archive-meta-title': title,
-              'x-archive-meta-description': desc,
-              'x-archive-meta-subject': `${APP_TAG};${category}`
-            },
-            body: file
-          });
-          if (!resp.ok) throw new Error('Archive upload failed');
-          const finalUrl = `https://archive.org/download/${itemId}/${cleanName}`;
-          addVideoToFeed(title, desc, category, finalUrl);
-          status.textContent = '✅ सफलतापूर्वक अपलोड हो गया!';
-        } catch (err) {
-          status.textContent = '❌ अपलोड विफल: ' + err.message;
-        } finally {
-          btn.disabled = false;
-        }
-      } else if (urlInput.value.trim()) {
-        let link = urlInput.value.trim();
-        if (link.includes('archive.org/details/')) {
-          const slug = link.split('archive.org/details/')[1].split('/')[0];
-          link = `https://archive.org/download/${slug}/${slug}.mp4`;
-        }
+        
         addVideoToFeed(title, desc, category, link);
       } else {
         alert('कृपया फ़ोन से वीडियो चुनें या MP4 लिंक पेस्ट करें।');
