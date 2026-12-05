@@ -111,7 +111,7 @@
       padding: 12px 16px;
     }
 
-    /* Full Width Video Card - Clean Edge-to-Edge without thick borders */
+    /* Full Width Video Card */
     .video-card {
       background: var(--card-bg);
       border-radius: 0;
@@ -131,7 +131,6 @@
       cursor: pointer;
       line-height: 0;
     }
-    /* Natural Auto-Ratio without black letterbox bars */
     .video-thumbnail {
       width: 100%;
       height: auto;
@@ -273,6 +272,10 @@
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     .card-box {
       background: var(--card-bg);
@@ -434,7 +437,7 @@
       <div class="card-box">
         <div class="form-group">
           <label style="font-size: 13px; color: var(--subtext); display: block; margin-bottom: 4px;">
-            📹 फ़ोन से वीडियो चुनें (सीधा Archive.org अपलोड)
+            📹 फ़ोन से वीडियो चुनें (Cloudflare के ज़रिए Archive.org अपलोड)
           </label>
           <input type="file" id="videoFileInput" accept="video/*" />
         </div>
@@ -519,10 +522,9 @@
   </nav>
 
   <script>
-    // अपनी Archive.org Keys यहाँ डालें
+    // Cloudflare Worker URL (Archive.org Keys Cloudflare में सुरक्षित हैं)
     const WORKER_URL = "https://" + "billowing-union-52a1.shyambiharikhangar37.workers.dev";
     const APP_TAG = "sabkuch_video_app_v1";
-
 
     // Topbar Scroll Hide / Show
     let lastScrollTop = 0;
@@ -539,18 +541,18 @@
 
     // 12 Default Sample Archive.org Videos
     const defaultVideos = [
-      { id: "v1", title: "बुंदेली लोकगीत और ढोलक की थाप", desc: "पारंपरिक वाद्ययंत्रों की मधुर प्रस्तुति", category: "लोकगीत", videoUrl: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", likes: 19, shares: 4, comments: [{ user: "रामप्रसाद", text: "बहुत सुंदर प्रस्तुति!" }] },
-      { id: "v2", title: "रहस्यमयी महल का नाटक", desc: "रोमांच और सस्पेंस से भरपूर नाट्य मंचन", category: "नाटक", videoUrl: "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4", likes: 47, shares: 9, comments: [] },
-      { id: "v3", title: "बर्फीली वादियों की अनोखी कहानी", desc: "साहस और मित्रता की प्रेरक लघु फिल्म", category: "कहानी", videoUrl: "https://archive.org/download/Sintel/sintel-2048-surround_512kb.mp4", likes: 82, shares: 15, comments: [] },
-      { id: "v4", title: "गाँव की चौपाल और हँसी के ठहाके", desc: "देसी हास्य व्यंग्य का मज़ेदार एपिसोड", category: "हास्य", videoUrl: "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mov", likes: 34, shares: 6, comments: [] },
-      { id: "v5", title: "सावन के कजरी और फाग गीत", desc: "लोक संस्कृति की विरासत", category: "लोकगीत", videoUrl: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", likes: 29, shares: 3, comments: [] },
-      { id: "v6", title: "अंधेरी रात और पुराना मुसाफ़िर", desc: "लोककथा पर आधारित लघु नाटक", category: "नाटक", videoUrl: "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4", likes: 53, shares: 11, comments: [] },
-      { id: "v7", title: "चतुर किसान और सेठ जी", desc: "मजेदार हास्य प्रसंग", category: "हास्य", videoUrl: "https://archive.org/download/Sintel/sintel-2048-surround_512kb.mp4", likes: 61, shares: 14, comments: [] },
-      { id: "v8", title: "नदी किनारे की सच्ची कहानी", desc: "प्रकृति और जीवन का संगम", category: "कहानी", videoUrl: "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mov", likes: 40, shares: 7, comments: [] },
-      { id: "v9", title: "आल्हा ऊदल की वीर गाथा", desc: "बुंदेलखंड का प्रसिद्ध लोकगायन", category: "लोकगीत", videoUrl: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", likes: 95, shares: 22, comments: [] },
-      { id: "v10", title: "पंचायत का अनोखा फैसला", desc: "सामाजिक संदेश देता नाटक", category: "नाटक", videoUrl: "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4", likes: 38, shares: 5, comments: [] },
-      { id: "v11", title: "चाचा जी की नई साइकिल", desc: "हँसते-हँसते लोटपोट हो जाएंगे", category: "हास्य", videoUrl: "https://archive.org/download/Sintel/sintel-2048-surround_512kb.mp4", likes: 74, shares: 18, comments: [] },
-      { id: "v12", title: "मेहनत का फल मीठा होता है", desc: "बच्चों और बड़ों के लिए शिक्षाप्रद कहानी", category: "कहानी", videoUrl: "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mov", likes: 66, shares: 12, comments: [] }
+      { id: "v1", title: "बुंदेली लोकगीत और ढोलक की थाप", desc: "पारंपरिक वाद्ययंत्रों की मधुर प्रस्तुति", category: "लोकगीत", videoUrl: "https://archive.org", likes: 19, shares: 4, comments: [{ user: "रामप्रसाद", text: "बहुत सुंदर प्रस्तुति!" }] },
+      { id: "v2", title: "रहस्यमयी महल का नाटक", desc: "रोमांच और सस्पेंस से भरपूर नाट्य मंचन", category: "नाटक", videoUrl: "https://archive.org", likes: 47, shares: 9, comments: [] },
+      { id: "v3", title: "बर्फीली वादियों की अनोखी कहानी", desc: "साहस और मित्रता की प्रेरक लघु फिल्म", category: "कहानी", videoUrl: "https://archive.org", likes: 82, shares: 15, comments: [] },
+      { id: "v4", title: "गाँव की चौपाल और हँसी के ठहाके", desc: "देसी हास्य व्यंग्य का मज़ेदार एपिसोड", category: "हास्य", videoUrl: "https://archive.org", likes: 34, shares: 6, comments: [] },
+      { id: "v5", title: "सावन के कजरी और फाग गीत", desc: "लोक संस्कृति की विरासत", category: "लोकगीत", videoUrl: "https://archive.org", likes: 29, shares: 3, comments: [] },
+      { id: "v6", title: "अंधेरी रात और पुराना मुसाफ़िर", desc: "लोककथा पर आधारित लघु नाटक", category: "नाटक", videoUrl: "https://archive.org", likes: 53, shares: 11, comments: [] },
+      { id: "v7", title: "चतुर किसान और सेठ जी", desc: "मजेदार हास्य प्रसंग", category: "हास्य", videoUrl: "https://archive.org", likes: 61, shares: 14, comments: [] },
+      { id: "v8", title: "नदी किनारे की सच्ची कहानी", desc: "प्रकृति और जीवन का संगम", category: "कहानी", videoUrl: "https://archive.org", likes: 40, shares: 7, comments: [] },
+      { id: "v9", title: "आल्हा ऊदल की वीर गाथा", desc: "बुंदेलखंड का प्रसिद्ध लोकगायन", category: "लोकगीत", videoUrl: "https://archive.org", likes: 95, shares: 22, comments: [] },
+      { id: "v10", title: "पंचायत का अनोखा फैसला", desc: "सामाजिक संदेश देता नाटक", category: "नाटक", videoUrl: "https://archive.org", likes: 38, shares: 5, comments: [] },
+      { id: "v11", title: "चाचा जी की नई साइकिल", desc: "हँसते-हँसते लोटपोट हो जाएंगे", category: "हास्य", videoUrl: "https://archive.org", likes: 74, shares: 18, comments: [] },
+      { id: "v12", title: "मेहनत का फल मीठा होता है", desc: "बच्चों और बड़ों के लिए शिक्षाप्रद कहानी", category: "कहानी", videoUrl: "https://archive.org", likes: 66, shares: 12, comments: [] }
     ];
 
     let videos = JSON.parse(localStorage.getItem('sabkuch_videos_v5')) || [...defaultVideos];
@@ -694,7 +696,6 @@
       });
     }
 
-    // Toggle Like: Only +1 once per user, clicking again unlikes (-1)
     function toggleLike(id) {
       const video = videos.find(v => v.id === id);
       if (!video) return;
@@ -708,7 +709,6 @@
       }
       saveState();
 
-      // Update button directly without re-rendering whole feed (keeps playing video intact)
       const btn = document.getElementById(`like-btn-${id}`);
       if (btn) {
         const isLiked = likedIds.includes(id);
@@ -822,67 +822,59 @@
       box.innerHTML = res.length ? res.map(createVideoCardHTML).join('') : `<div style="text-align:center;color:var(--subtext);padding:30px;">अभी कोई वीडियो सेव नहीं है</div>`;
     }
 
-    
+    // Cloudflare Worker के ज़रिए Archive.org पर वीडियो अपलोड करें
     async function handleUpload() {
-  const fileInput = document.getElementById('videoFileInput');
-  const urlInput = document.getElementById('videoUrlInput');
-  const title = document.getElementById('videoTitleInput').value.trim();
-  const desc = document.getElementById('videoDescInput').value.trim();
-  const category = document.getElementById('videoCatInput').value;
-  const status = document.getElementById('uploadStatus');
-  const btn = document.getElementById('uploadBtn');
+      const fileInput = document.getElementById('videoFileInput');
+      const urlInput = document.getElementById('videoUrlInput');
+      const title = document.getElementById('videoTitleInput').value.trim();
+      const desc = document.getElementById('videoDescInput').value.trim();
+      const category = document.getElementById('videoCatInput').value;
+      const status = document.getElementById('uploadStatus');
+      const btn = document.getElementById('uploadBtn');
 
-  if (!title) { alert('कृपया वीडियो का शीर्षक लिखें।'); return; }
+      if (!title) { alert('कृपया वीडियो का शीर्षक लिखें।'); return; }
 
-  if (fileInput.files.length > 0) {
-    const file = fileInput.files[0];
-    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'video.mp4';
-    const itemId = `sabkuch_${Date.now()}`;
-
-    btn.disabled = true;
-    status.style.display = 'block';
-    status.textContent = '⏳ Cloudflare के ज़रिए Archive.org पर अपलोड हो रहा है... कृपया प्रतीक्षा करें';
-
-    try {
-      const resp = await fetch(WORKER_URL, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': file.type || 'video/mp4',
-          'X-Item-Id': itemId,
-          'X-File-Name': cleanName,
-          'X-Title': encodeURIComponent(title),
-          'X-Description': encodeURIComponent(desc),
-          'X-Subject': encodeURIComponent(`${APP_TAG};${category}`)
-        },
-        body: file
-      });
-
-      const data = await resp.json();
-      if (!resp.ok || !data.success) {
-        throw new Error(data.error || 'Archive upload failed');
-      }
-
-      addVideoToFeed(title, desc, category, data.videoUrl);
-      status.textContent = '✅ सफलतापूर्वक अपलोड हो गया!';
-    } catch (err) {
-      status.textContent = '❌ अपलोड विफल: ' + err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  } else if (urlInput.value.trim()) {
-    let link = urlInput.value.trim();
-    if (link.includes('archive.org/details/')) {
-      const slug = link.split('archive.org/details/')[1].split('/')[0];
-      link = "https://" + `archive.org/download/${slug}/${slug}.mp4`;
-    }
-    addVideoToFeed(title, desc, category, link);
-  } else {
-    alert('कृपया फ़ोन से वीडियो चुनें या MP4 लिंक पेस्ट करें।');
-  }
-    }
-      
+      if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
-        
+        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'video.mp4';
+        const itemId = `sabkuch_${Date.now()}`;
+
+        btn.disabled = true;
+        status.style.display = 'block';
+        status.textContent = '⏳ Cloudflare के ज़रिए Archive.org पर अपलोड हो रहा है... कृपया प्रतीक्षा करें';
+
+        try {
+          const resp = await fetch(WORKER_URL, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': file.type || 'video/mp4',
+              'X-Item-Id': itemId,
+              'X-File-Name': cleanName,
+              'X-Title': encodeURIComponent(title),
+              'X-Description': encodeURIComponent(desc),
+              'X-Subject': encodeURIComponent(`${APP_TAG};${category}`)
+            },
+            body: file
+          });
+
+          const data = await resp.json();
+          if (!resp.ok || !data.success) {
+            throw new Error(data.error || 'Archive upload failed');
+          }
+
+          addVideoToFeed(title, desc, category, data.videoUrl);
+          status.textContent = '✅ सफलतापूर्वक अपलोड हो गया!';
+        } catch (err) {
+          status.textContent = '❌ अपलोड विफल: ' + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      } else if (urlInput.value.trim()) {
+        let link = urlInput.value.trim();
+        if (link.includes('archive.org/details/')) {
+          const slug = link.split('archive.org/details/')[1].split('/')[0];
+          link = "https://" + "archive.org/download/" + slug + "/" + slug + ".mp4";
+        }
         addVideoToFeed(title, desc, category, link);
       } else {
         alert('कृपया फ़ोन से वीडियो चुनें या MP4 लिंक पेस्ट करें।');
