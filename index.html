@@ -123,7 +123,8 @@
     .media-wrapper {
       position: relative;
       width: 100%;
-      background: #000;
+      min-height: 210px;
+      background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -149,18 +150,19 @@
     }
     .play-badge {
       position: absolute;
-      width: 54px;
-      height: 54px;
-      background: rgba(0, 0, 0, 0.6);
+      width: 58px;
+      height: 58px;
+      background: rgba(255, 59, 92, 0.92);
       color: #fff;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 20px;
+      font-size: 22px;
       pointer-events: none;
-      border: 2px solid rgba(255,255,255,0.9);
+      border: 2px solid rgba(255,255,255,0.95);
       padding-left: 3px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
     .video-info {
       padding: 12px 14px;
@@ -391,7 +393,7 @@
   <!-- Topbar -->
   <header class="topbar" id="topbar">
     <div class="logo">🎬 सबकुछ</div>
-    <div id="videoCountBadge" style="font-size: 13px; color: var(--subtext);">वीडियो (12)</div>
+    <div id="videoCountBadge" style="font-size: 13px; color: var(--subtext);">वीडियो (0)</div>
   </header>
 
   <!-- Top Adsterra Banner -->
@@ -472,7 +474,7 @@
         <div style="font-size: 18px; font-weight: bold;">सबकुछ क्रिएटर</div>
         <div style="font-size: 13px; color: var(--subtext);">Archive.org क्लाउड नेटवर्क</div>
         <div class="stats-row">
-          <div><strong id="statTotal">12</strong><br><span style="font-size:12px;color:var(--subtext);">वीडियो</span></div>
+          <div><strong id="statTotal">0</strong><br><span style="font-size:12px;color:var(--subtext);">वीडियो</span></div>
           <div><strong id="statLiked">0</strong><br><span style="font-size:12px;color:var(--subtext);">लाइक</span></div>
           <div><strong id="statSaved">0</strong><br><span style="font-size:12px;color:var(--subtext);">सेव</span></div>
         </div>
@@ -481,7 +483,7 @@
           <input type="checkbox" id="darkToggle" style="width:auto;" onchange="toggleDarkMode(this.checked)" />
         </div>
         <div style="margin-top: 14px;">
-          <button class="btn-primary" style="background:#444;" onclick="resetDemoData()">🔄 12 डिफ़ॉल्ट वीडियो रीलोड करें</button>
+          <button class="btn-primary" style="background:#444;" onclick="resetDemoData()">🔄 डिफ़ॉल्ट वीडियो रीलोड करें</button>
         </div>
       </div>
     </div>
@@ -539,21 +541,7 @@
       lastScrollTop = st <= 0 ? 0 : st;
     }, { passive: true });
 
-    // 12 Default Sample Archive.org Videos
-    const defaultVideos = [
-     /*{ id: "v1", title: "बुंदेली लोकगीत और ढोलक की थाप", desc: "पारंपरिक वाद्ययंत्रों की मधुर प्रस्तुति", category: "लोकगीत", videoUrl: "https://archive.org", likes: 19, shares: 4, comments: [{ user: "रामप्रसाद", text: "बहुत सुंदर प्रस्तुति!" }] },
-      { id: "v2", title: "रहस्यमयी महल का नाटक", desc: "रोमांच और सस्पेंस से भरपूर नाट्य मंचन", category: "नाटक", videoUrl: "https://archive.org", likes: 47, shares: 9, comments: [] },
-      { id: "v3", title: "बर्फीली वादियों की अनोखी कहानी", desc: "साहस और मित्रता की प्रेरक लघु फिल्म", category: "कहानी", videoUrl: "https://archive.org", likes: 82, shares: 15, comments: [] },
-      { id: "v4", title: "गाँव की चौपाल और हँसी के ठहाके", desc: "देसी हास्य व्यंग्य का मज़ेदार एपिसोड", category: "हास्य", videoUrl: "https://archive.org", likes: 34, shares: 6, comments: [] },
-      { id: "v5", title: "सावन के कजरी और फाग गीत", desc: "लोक संस्कृति की विरासत", category: "लोकगीत", videoUrl: "https://archive.org", likes: 29, shares: 3, comments: [] },
-      { id: "v6", title: "अंधेरी रात और पुराना मुसाफ़िर", desc: "लोककथा पर आधारित लघु नाटक", category: "नाटक", videoUrl: "https://archive.org", likes: 53, shares: 11, comments: [] },
-      { id: "v7", title: "चतुर किसान और सेठ जी", desc: "मजेदार हास्य प्रसंग", category: "हास्य", videoUrl: "https://archive.org", likes: 61, shares: 14, comments: [] },
-      { id: "v8", title: "नदी किनारे की सच्ची कहानी", desc: "प्रकृति और जीवन का संगम", category: "कहानी", videoUrl: "https://archive.org", likes: 40, shares: 7, comments: [] },
-      { id: "v9", title: "आल्हा ऊदल की वीर गाथा", desc: "बुंदेलखंड का प्रसिद्ध लोकगायन", category: "लोकगीत", videoUrl: "https://archive.org", likes: 95, shares: 22, comments: [] },
-      { id: "v10", title: "पंचायत का अनोखा फैसला", desc: "सामाजिक संदेश देता नाटक", category: "नाटक", videoUrl: "https://archive.org", likes: 38, shares: 5, comments: [] },
-      { id: "v11", title: "चाचा जी की नई साइकिल", desc: "हँसते-हँसते लोटपोट हो जाएंगे", category: "हास्य", videoUrl: "https://archive.org", likes: 74, shares: 18, comments: [] },
-      { id: "v12", title: "मेहनत का फल मीठा होता है", desc: "बच्चों और बड़ों के लिए शिक्षाप्रद कहानी", category: "कहानी", videoUrl: "https://archive.org", likes: 66, shares: 12, comments: [] }*/
-    ];
+    const defaultVideos = [];
 
     let videos = JSON.parse(localStorage.getItem('sabkuch_videos_v5')) || [...defaultVideos];
     let likedIds = JSON.parse(localStorage.getItem('sabkuch_liked_v5')) || [];
@@ -575,14 +563,32 @@
       document.getElementById('statSaved').textContent = savedIds.length;
     }
 
-    // Single Audio / Auto-Mute All Other Videos
-    function enforceSingleAudio(activeVideoEl) {
+    // एक वीडियो चलने पर बाकी सभी वीडियो को उसी टाइमिंग पर रोकें (Pause) और म्यूट करें
+    function enforceSinglePlayback(activeVideoEl) {
       document.querySelectorAll('video.video-player').forEach(v => {
         if (v !== activeVideoEl) {
+          if (!v.paused) {
+            v.pause(); // वहीं रुकेगा जहाँ पर चल रहा था (currentTime सुरक्षित रहेगा)
+          }
           v.muted = true;
         }
       });
     }
+
+    // स्क्रीन से बाहर जाने पर वीडियो को वहीं रोकें (Pause at exact timestamp)
+    const videoVisibilityObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const vid = entry.target;
+        // यदि वीडियो 50% से कम स्क्रीन पर दिख रहा है (स्क्रॉल होकर बाहर चला गया है)
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) {
+          if (!vid.paused) {
+            vid.pause(); // ठीक उसी टाइमिंग पर पॉज़ हो जाएगा
+          }
+        }
+      });
+    }, {
+      threshold: [0, 0.5]
+    });
 
     // SVG Icons
     function getHeartSVG(isLiked) {
@@ -610,11 +616,12 @@
       const isSaved = savedIds.includes(video.id);
       const commentCount = Array.isArray(video.comments) ? video.comments.length : 0;
       const shareCount = video.shares || 0;
+      const safeUrl = (video.videoUrl || '').replace(/'/g, "\\'");
 
       return `
         <div class="video-card" id="card-${video.id}">
-          <div class="media-wrapper" onclick="playVideo('${video.id}', '${video.videoUrl}')">
-            <video class="video-thumbnail" src="${video.videoUrl}#t=1.5" preload="metadata" muted playsinline></video>
+          <div class="media-wrapper" onclick="playVideo('${video.id}', '${safeUrl}')">
+            <div style="color:#aaa; font-size:13px; padding-top:85px;">वीडियो चलाने के लिए टैप करें</div>
             <div class="play-badge">▶</div>
           </div>
           <div class="video-info">
@@ -660,7 +667,8 @@
       const feed = document.getElementById('videoFeed');
       const filtered = currentCategory === 'सभी' ? videos : videos.filter(v => v.category === currentCategory);
       if (filtered.length === 0) {
-        feed.innerHTML = `<div style="text-align:center;padding:30px;color:var(--subtext);">इस श्रेणी में कोई वीडियो नहीं है।</div>`;
+        feed.innerHTML = `<div style="text-align:center;padding:30px;color:var(--subtext);">इस श्रेणी में कोई वीडियो नहीं है। नीचे ➕ अपलोड से वीडियो जोड़ें।</div>`;
+        updateStats();
         return;
       }
       let html = '';
@@ -675,21 +683,41 @@
       updateStats();
     }
 
+    // APK में ExoPlayer और ब्राउज़र में सिंगल-प्ले HTML5 Video चलाने वाला मुख्य फंक्शन
     function playVideo(id, url) {
+      // पहले से चल रहे सभी HTML वीडियो को वहीं पर रोक दें (Pause)
+      enforceSinglePlayback(null);
+
+      // 1. यदि ऐप AIDE APK के अंदर खुला है, तो सीधे ExoPlayer में चलाएं
+      if (window.AndroidPlayer && typeof window.AndroidPlayer.playVideo === 'function') {
+        window.AndroidPlayer.playVideo(url);
+        return;
+      }
+
+      // 2. यदि सामान्य वेब ब्राउज़र में खुला है, तो इन-लाइन HTML प्लेयर चलाएं
       const wrapper = document.querySelector(`#card-${id} .media-wrapper`);
       if (!wrapper) return;
       wrapper.onclick = null;
       wrapper.innerHTML = `
-        <video class="video-player" src="${url}" controls autoplay playsinline></video>
+        <video class="video-player" src="${url}" controls autoplay playsinline preload="auto"></video>
       `;
       const vid = wrapper.querySelector('video');
-      enforceSingleAudio(vid);
-      vid.addEventListener('volumechange', () => {
-        if (!vid.muted) enforceSingleAudio(vid);
-      });
+
+      // इस वीडियो को स्क्रीन विज़िबिलिटी ऑब्ज़र्वर से जोड़ें (स्क्रीन से बाहर जाने पर ऑटो-पॉज़ होगा)
+      videoVisibilityObserver.observe(vid);
+
+      // जैसे ही यह वीडियो प्ले हो या अनम्यूट हो, बाकी सभी वीडियो को तुरंत वहीं पॉज़ कर दें
       vid.addEventListener('play', () => {
-        if (!vid.muted) enforceSingleAudio(vid);
+        vid.muted = false;
+        enforceSinglePlayback(vid);
       });
+      vid.addEventListener('volumechange', () => {
+        if (!vid.muted && !vid.paused) {
+          enforceSinglePlayback(vid);
+        }
+      });
+
+      enforceSinglePlayback(vid);
       vid.play().catch(() => {
         vid.muted = true;
         vid.play();
@@ -901,6 +929,9 @@
     }
 
     function switchTab(sectionId, btn) {
+      // किसी भी दूसरे टैब पर जाने पर चल रहे वीडियो को वहीं रोकें (Pause)
+      enforceSinglePlayback(null);
+
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById(sectionId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -921,7 +952,7 @@
       savedIds = [];
       saveState();
       renderFeed();
-      alert('सभी 12 डिफ़ॉल्ट वीडियो रीलोड हो गए हैं!');
+      alert('डेटा रीसेट हो गया है!');
     }
 
     // Init
